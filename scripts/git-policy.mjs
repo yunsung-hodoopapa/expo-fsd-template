@@ -1,11 +1,10 @@
-export const REPOSITORY = "yunsung-hodoopapa/blog-maker";
-
 const branchPattern =
   /^(feature|bugfix|refactor|chore|docs|test)\/([A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)\/([a-z][a-z0-9]*(?:-[a-z0-9]+)*)$/u;
 const titlePattern =
   /^\[(Feature|Bugfix|Refactor|Chore|Docs|Test)\/([A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)\] (.+)$/u;
 const shaPattern = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/u;
 const zeroShaPattern = /^(?:0{40}|0{64})$/u;
+const repositoryPattern = /^([A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)\/([A-Za-z0-9_.-]+)$/u;
 
 function result(ok, message) {
   return { ok, message };
@@ -25,6 +24,21 @@ function isSha(value) {
 
 function isZeroSha(value) {
   return isSha(value) && zeroShaPattern.test(value);
+}
+
+function isRepository(value) {
+  if (typeof value !== "string") {
+    return false;
+  }
+  const match = repositoryPattern.exec(value);
+  return (
+    match !== null &&
+    match[0] === value &&
+    match[1].length <= 39 &&
+    match[2].length <= 100 &&
+    match[2] !== "." &&
+    match[2] !== ".."
+  );
 }
 
 /** Parse a short branch name. Invalid or detached refs return null. */
@@ -48,14 +62,20 @@ export function parseBranch(branch) {
   };
 }
 
-/** Validate repository identity, branch route, and title without Git or I/O. */
-export function validatePrRoute(input) {
+/**
+ * Validate repository identity, branch route, and title without Git or I/O.
+ * expectedRepository must come from trusted runner context, never the PR payload.
+ */
+export function validatePrRoute(input, expectedRepository) {
+  if (!isRepository(expectedRepository)) {
+    return result(false, "신뢰할 GITHUB_REPOSITORY가 없거나 owner/repo 형식이 아닙니다.");
+  }
   if (!isRecord(input)) {
     return result(false, "PR 입력이 올바르지 않습니다.");
   }
   const { baseRef, headRef, baseRepository, headRepository, title } = input;
-  if (baseRepository !== REPOSITORY || headRepository !== REPOSITORY) {
-    return result(false, "PR은 blog-maker 저장소 안에서만 만들 수 있습니다.");
+  if (baseRepository !== expectedRepository || headRepository !== expectedRepository) {
+    return result(false, "PR의 base와 head는 신뢰한 저장소와 정확히 같아야 합니다.");
   }
   const base = parseBranch(baseRef);
   const head = parseBranch(headRef);

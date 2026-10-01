@@ -7,12 +7,12 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import {
   parseBranch,
-  REPOSITORY,
   validateCommitBranch,
   validatePrRoute,
   validatePushUpdate,
 } from "./git-policy.mjs";
 
+const REPOSITORY = "yunsung-hodoopapa/blog-maker";
 const MAIN_SHA = "a".repeat(40);
 const NEXT_SHA = "b".repeat(40);
 const ZERO_SHA = "0".repeat(40);
@@ -42,17 +42,77 @@ test("every supported branch type allows matching phase and epic PRs", () => {
       const epicRef = `${type}/${workId}/base`;
       const phaseRef = `${type}/${workId}/image-picker-v2`;
       const title = `[Docs/${workId}] 선택 흐름 문서 추가`;
-      expectAllowed(validatePrRoute({ ...validPr, baseRef: epicRef, headRef: phaseRef, title }));
-      expectAllowed(validatePrRoute({ ...validPr, baseRef: "main", headRef: epicRef, title }));
+      expectAllowed(
+        validatePrRoute({ ...validPr, baseRef: epicRef, headRef: phaseRef, title }, REPOSITORY),
+      );
+      expectAllowed(
+        validatePrRoute({ ...validPr, baseRef: "main", headRef: epicRef, title }, REPOSITORY),
+      );
       expectAllowed(validateCommitBranch(phaseRef));
       expectRejected(validateCommitBranch(epicRef));
     }
   }
 });
 
+test("PR identity follows explicit trusted context for original, template, and new owners", () => {
+  for (const repository of [
+    REPOSITORY,
+    "yunsung-hodoopapa/expo-fsd-template",
+    "new-owner/new-app",
+  ]) {
+    const input = { ...validPr, baseRepository: repository, headRepository: repository };
+    expectAllowed(validatePrRoute(input, repository));
+    expectAllowed(
+      validatePrRoute({ ...input, baseRef: "main", headRef: "feature/BOOTSTRAP/base" }, repository),
+    );
+    expectRejected(validatePrRoute({ ...input, headRepository: "attacker/new-app" }, repository));
+    expectRejected(validatePrRoute({ ...input, baseRepository: "attacker/new-app" }, repository));
+    expectRejected(validatePrRoute(input, "another-owner/another-app"));
+    expectRejected(validatePrRoute(input, repository.toUpperCase()));
+  }
+});
+
+test("PR identity fails closed without a canonical trusted repository slug", () => {
+  for (const repository of [
+    undefined,
+    null,
+    "",
+    "blog-maker",
+    "/blog-maker",
+    "owner/",
+    "owner/repo/extra",
+    "https://github.com/owner/repo",
+    "owner/repo\n",
+    " owner/repo",
+    "owner/repo ",
+    "owner/..",
+    "owner/.",
+    "-owner/repo",
+    "owner-/repo",
+    "owner--name/repo",
+    "owner/repo name",
+    "owner/repo?query",
+    `${"a".repeat(40)}/repo`,
+    `owner/${"a".repeat(101)}`,
+    123,
+    {},
+  ]) {
+    expectRejected(validatePrRoute(validPr, repository));
+    expectRejected(
+      validatePrRoute(
+        { ...validPr, baseRepository: repository, headRepository: repository },
+        repository,
+      ),
+    );
+  }
+  expectRejected(validatePrRoute(validPr));
+});
+
 test("PR title type describes the change independently from the branch type", () => {
   for (const type of ["Feature", "Bugfix", "Refactor", "Chore", "Docs", "Test"]) {
-    expectAllowed(validatePrRoute({ ...validPr, title: `[${type}/BOOTSTRAP] 동작 수정` }));
+    expectAllowed(
+      validatePrRoute({ ...validPr, title: `[${type}/BOOTSTRAP] 동작 수정` }, REPOSITORY),
+    );
   }
 });
 
@@ -71,7 +131,7 @@ test("PRs reject forbidden routes and cross-repository heads or bases", () => {
     { baseRepository: undefined },
   ];
   for (const overrides of cases) {
-    expectRejected(validatePrRoute({ ...validPr, ...overrides }));
+    expectRejected(validatePrRoute({ ...validPr, ...overrides }, REPOSITORY));
   }
 });
 
@@ -111,8 +171,8 @@ test("malformed refs cannot enter PR, commit, or push validation", () => {
   for (const branch of malformed) {
     assert.equal(parseBranch(branch), null);
     expectRejected(validateCommitBranch(branch));
-    expectRejected(validatePrRoute({ ...validPr, headRef: branch }));
-    expectRejected(validatePrRoute({ ...validPr, baseRef: branch }));
+    expectRejected(validatePrRoute({ ...validPr, headRef: branch }, REPOSITORY));
+    expectRejected(validatePrRoute({ ...validPr, baseRef: branch }, REPOSITORY));
     if (typeof branch === "string") {
       expectRejected(
         validatePushUpdate({
@@ -145,10 +205,10 @@ test("PR titles require supported case-sensitive types, matching IDs, and one de
     null,
     42,
   ]) {
-    expectRejected(validatePrRoute({ ...validPr, title }));
+    expectRejected(validatePrRoute({ ...validPr, title }, REPOSITORY));
   }
   for (const input of [null, undefined, [], "invalid"]) {
-    expectRejected(validatePrRoute(input));
+    expectRejected(validatePrRoute(input, REPOSITORY));
     expectRejected(validatePushUpdate(input));
   }
 });
@@ -256,7 +316,7 @@ test("CLI validates GitHub events as data and exits with status 1 for invalid in
   const run = (path = eventPath) =>
     spawnSync(process.execPath, [cliPath], {
       encoding: "utf8",
-      env: { ...process.env, GITHUB_EVENT_PATH: path },
+      env: { ...process.env, GITHUB_EVENT_PATH: path, GITHUB_REPOSITORY: REPOSITORY },
     });
   await writeFile(eventPath, JSON.stringify(event));
   const accepted = run();
@@ -278,4 +338,49 @@ test("CLI validates GitHub events as data and exits with status 1 for invalid in
   }
   assert.equal(run("").status, 1);
   assert.equal(run(join(directory, "missing.json")).status, 1);
+});
+
+test("CLI trusts GITHUB_REPOSITORY and never repository names supplied only by event data", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "blog-maker-pr-context-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const eventPath = join(directory, "event.json");
+  const cliPath = fileURLToPath(new URL("./check-pr-route.mjs", import.meta.url));
+  const eventFor = (repository) => ({
+    repository: { full_name: repository },
+    pull_request: {
+      base: { ref: validPr.baseRef, repo: { full_name: repository } },
+      head: { ref: validPr.headRef, repo: { full_name: repository } },
+      title: validPr.title,
+    },
+  });
+  const run = (repository) => {
+    const env = { ...process.env, GITHUB_EVENT_PATH: eventPath };
+    delete env.GITHUB_REPOSITORY;
+    if (repository !== undefined) {
+      env.GITHUB_REPOSITORY = repository;
+    }
+    return spawnSync(process.execPath, [cliPath], { encoding: "utf8", env });
+  };
+  for (const repository of [
+    REPOSITORY,
+    "yunsung-hodoopapa/expo-fsd-template",
+    "new-owner/new-app",
+  ]) {
+    await writeFile(eventPath, JSON.stringify(eventFor(repository)));
+    const accepted = run(repository);
+    assert.equal(accepted.status, 0, accepted.stderr);
+    assert.equal(accepted.stderr, "");
+  }
+  await writeFile(eventPath, JSON.stringify(eventFor(REPOSITORY)));
+  for (const repository of [undefined, "", "bad-slug", `${REPOSITORY}\n`, "attacker/blog-maker"]) {
+    const rejected = run(repository);
+    assert.equal(rejected.status, 1);
+    assert.notEqual(rejected.stderr, "");
+  }
+  const trustedEvent = eventFor(REPOSITORY);
+  trustedEvent.repository.full_name = "attacker/blog-maker";
+  await writeFile(eventPath, JSON.stringify(trustedEvent));
+  assert.equal(run(REPOSITORY).status, 0);
+  await writeFile(eventPath, JSON.stringify(eventFor("attacker/blog-maker")));
+  assert.equal(run(REPOSITORY).status, 1);
 });

@@ -8,13 +8,16 @@ try {
   }
   const event = JSON.parse(await readFile(eventPath, "utf8"));
   const pullRequest = event?.pull_request;
-  const validation = validatePrRoute({
-    baseRef: pullRequest?.base?.ref,
-    headRef: pullRequest?.head?.ref,
-    baseRepository: pullRequest?.base?.repo?.full_name,
-    headRepository: pullRequest?.head?.repo?.full_name,
-    title: pullRequest?.title,
-  });
+  const validation = validatePrRoute(
+    {
+      baseRef: pullRequest?.base?.ref,
+      headRef: pullRequest?.head?.ref,
+      baseRepository: pullRequest?.base?.repo?.full_name,
+      headRepository: pullRequest?.head?.repo?.full_name,
+      title: pullRequest?.title,
+    },
+    process.env.GITHUB_REPOSITORY,
+  );
   if (!validation.ok) {
     console.error(validation.message);
     process.exitCode = 1;

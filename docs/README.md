@@ -31,6 +31,7 @@
 | [기술 결정](technical-decisions.md) | 스택·제품 범위·API 책임 변경 | 앱 확정 사항과 서버 기준안, 미결정 경계 |
 | [Expo·RN FSD 구조](react-native-fsd.md) | 앱 생성·파일 배치·책임 분리 | 초기 디렉터리, import/public API, 상태·저장 소유권 |
 | [FSD 의존성 자동 검증](architecture-validation.md) | 경계 오류·검사 정책 변경·첫 앱 추가 | 강제 규칙, fixture, 준비 모드에서 필수 검사로 전환 |
+| [템플릿 재사용](template-reuse.md) | 새 프로젝트 생성·이식 | 기본 브랜치 복제, 제품 문서 정리, 저장소·개인 설정 확인 |
 | [Expo MCP](expo-mcp.md) | 개발자 도구 연결·문제 해결 | 등록·OAuth·원격 조회 현황, 로컬 앱 연결 조건 |
 
 ## 문서 편집과 이미지 기능
