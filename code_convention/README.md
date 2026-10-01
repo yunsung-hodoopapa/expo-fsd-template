@@ -5,6 +5,8 @@
 | 문서 | 적용 범위 |
 | --- | --- |
 | [공통 구현·검증 규칙](common.md) | TypeScript, Biome, 외부 경계, 오류 처리, 자체 리뷰 |
+| [Expo + React Native FSD 구조](../docs/react-native-fsd.md) | 앱 레이어, public API, 상태·저장·모션 소유권, 초기 구조 |
+| [FSD 의존성 자동 검증](../docs/architecture-validation.md) | import 경계, 정책 fixture, 앱 검사·CI 연결 |
 | [Git 워크플로우](../docs/sot/GIT_WORKFLOW.md) | Epic/phase, 커밋, hook, CI, 병합 |
 | [PR 작성 지침](../docs/sot/PR_GUIDELINES.md) | 제목·본문·검증·UI 증거 |
 | [문서 모델](../docs/document-model-and-image-placement.md) | 블록 문서, revision, 이미지 준비, 저장·발행 |

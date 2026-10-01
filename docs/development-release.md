@@ -8,13 +8,13 @@
 
 **개발 구조와 브랜치**
 
-한 저장소, pnpm workspace로 시작한다. 아래는 구현 시 만들 구조이며 현재 존재하는 디렉터리 목록이 아니다.
+한 저장소, pnpm workspace로 시작한다. 앱 내부의 확정 기준은 [Expo + FSD 구조](react-native-fsd.md)다. 아래는 단계별 예정 경로이며 현재 존재하는 디렉터리 목록이 아니다. 첫 앱 단계에는 `apps/client`만 만들고 서버·공유 패키지는 실제 소비자가 생길 때 추가한다.
 
 ```text
 apps/client/          iOS·Android Expo 앱, 네이티브 UI와 SQLite 초안 저장
 apps/server/          Fastify API와 worker의 서로 다른 entry point
-packages/contracts/  API 스키마, 상태·문서 형식, 생성한 클라이언트
-packages/domain/     revision, 초대 좌석, 작업 전이 등 순수 규칙
+packages/contracts/  앱·서버가 실제 공유하는 API 스키마가 생길 때 추출
+packages/domain/     앱·서버가 같은 순수 규칙을 실행해야 할 때 검토
 supabase/migrations/ DB 변경과 권한 정책
 supabase/seed.sql     가상 개발 데이터
 maestro/             네이티브 핵심 시나리오
@@ -43,7 +43,7 @@ Supabase migration은 파일을 정본으로 관리하고 원격 대시보드에
 
 1. 사용자 행동과 완료 조건을 적는다. 예: 이미지 교체 후 앱을 닫아도 선택한 이미지가 복구된다.
 2. API/문서 스키마와 실제 fixture를 먼저 정한다. 서버를 기다릴 때도 앱은 같은 계약의 mock으로 개발한다.
-3. 초안·revision·권한 같은 규칙을 domain에 구현하고 실패 경로를 검증한다.
+3. 앱의 순수 문서 규칙은 `entities/document/model`에, 편집·저장 큐는 `features/edit-document`에 구현하고 실패 경로를 검증한다. 서버 권한·좌석 규칙은 서버의 책임으로 둔다.
 4. Expo development build에서 화면과 실제 한국어 입력을 확인한다. Expo Go만으로 네이티브 기능 검증을 끝내지 않는다.
 5. 로컬 검사 후 PR을 열고 CI와 화면 증거를 확인한다. 작동하지 않는 외부 발행을 mock 성공으로 표시한 채 완료 처리하지 않는다.
 6. main 병합 후 선택한 SHA를 staging에 배포하고 영향을 받는 실기기 흐름을 확인한다.

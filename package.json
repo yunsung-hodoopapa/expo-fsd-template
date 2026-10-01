@@ -12,14 +12,18 @@
     "check": "biome check .",
     "check:ci": "biome ci .",
     "check:docs": "node scripts/check-docs.mjs",
+    "check:architecture": "node scripts/check-architecture.mjs",
     "check:pr": "node scripts/check-pr-route.mjs",
     "format": "biome format --write .",
     "lint": "biome lint .",
     "test": "node --test scripts/*.test.mjs",
-    "verify": "pnpm check:ci && pnpm test && pnpm check:docs"
+    "test:architecture": "node --test scripts/architecture/*.test.mjs",
+    "verify": "pnpm check:ci && pnpm test && pnpm test:architecture && pnpm check:architecture && pnpm check:docs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.15",
-    "husky": "9.1.7"
+    "dependency-cruiser": "18.5.0",
+    "husky": "9.1.7",
+    "typescript": "6.0.3"
   }
 }

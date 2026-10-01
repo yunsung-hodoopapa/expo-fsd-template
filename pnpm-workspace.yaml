@@ -11,3 +11,5 @@ minimumReleaseAgeExclude:
   - '@biomejs/cli-linux-x64@2.5.15'
   - '@biomejs/cli-win32-arm64@2.5.15'
   - '@biomejs/cli-win32-x64@2.5.15'
+  - dependency-cruiser@18.5.0
+  - ignore@7.0.11

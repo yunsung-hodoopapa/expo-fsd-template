@@ -10,7 +10,8 @@
 
 | 영역 | 선택 | 이유와 경계 |
 | --- | --- | --- |
-| 앱 | Expo + React Native + TypeScript | iOS·Android 네이티브 UI와 공통 도메인 로직, 단일 개발·빌드 체계 |
+| 앱·빌드 기반 | Expo + React Native + TypeScript — 사용자 확정 | iOS·Android 네이티브 UI와 공통 도메인 로직, Expo development build와 EAS 빌드 체계 |
+| 앱 구조 | FSD, Expo Router 어댑터 분리 | 화면·사용자 기능·도메인의 의존 방향과 public API를 명시. [프로젝트 구조](react-native-fsd.md)를 정본으로 사용 |
 | 내비게이션 | Expo Router | 공통 화면 이동, 딥링크, 플랫폼별 화면 분리 |
 | 전환·편집 모션 | Native stack + React Native Reanimated | 화면 왕복, 이미지 삽입·이동·삭제·교체의 자연스러운 전환과 입력 보존 |
 | 서버 상태 | TanStack Query | 조회 캐시, 재접속 조회, 작업 상태 polling |
@@ -31,6 +32,8 @@
 | 테스트 | Jest/jest-expo + Maestro + 실기기 검증 | 로직·API 계약·컴포넌트·네이티브 핵심 흐름 검증 |
 
 Expo의 React·React Native 버전은 선택한 안정 SDK 조합을 따른다. 구현 시작 시 Node·pnpm·Expo·EAS CLI 버전을 고정하고 lockfile을 커밋한다. 문서의 `latest` 링크를 운영에서 매번 최신 의존성을 설치하라는 뜻으로 사용하지 않는다. pnpm workspace만 사용하고 초기에는 Turborepo, 마이크로서비스, 별도 Redis를 추가하지 않는다.
+
+2026-10-01 사용자 결정으로 Expo 앱·빌드와 FSD 구조를 확정했다. Node와 pnpm은 이미 루트 설정에 고정되어 있다. 앱 scaffold 단계에서 Expo SDK와 호환 패키지를 확정하고, [Expo MCP](expo-mcp.md)는 개발자 도구로 연결한다. 이번 결정과 문서 작성은 앱 생성·EAS 프로젝트 개설·빌드 실행을 의미하지 않는다.
 
 [Expo Router](https://docs.expo.dev/router/introduction/), [Expo monorepo](https://docs.expo.dev/guides/monorepos/), [Fastify](https://fastify.dev/docs/latest/), [Supabase Queues](https://supabase.com/docs/guides/queues), [Render worker](https://render.com/docs/background-workers).
 

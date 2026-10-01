@@ -21,10 +21,14 @@
 | `pnpm format` | Biome 포맷 적용 |
 | `pnpm lint` | Biome 린트 검사 |
 | `pnpm check:docs` | 문서의 로컬 링크·코드 펜스·JSON 예제·필수 문서 존재 검사 |
+| `pnpm check:architecture` | FSD 의존성·프로젝트 준비 상태 검사 |
+| `pnpm test:architecture` | 정상·위반 fixture로 아키텍처 검사기의 회귀 검증 |
 | `pnpm test` | Node 내장 테스트로 Git 정책 회귀 검증 |
-| `pnpm verify` | check:ci + test + check:docs |
+| `pnpm verify` | check:ci + test + test:architecture + check:architecture + check:docs |
 
 Biome은 TypeScript 타입 검사나 사용자 동작 테스트를 대체하지 않는다. 앱 코드가 생기면 타입 검사와 관련 동작 검증을 별도로 추가한다. 지금 존재하지 않는 검사를 빈 성공 명령으로 만들지 않는다. Biome이 처리하지 않는 문서 형식까지 검사했다고 보고하지 않는다.
+
+FSD 경계는 [의존성 자동 검증](../docs/architecture-validation.md)을 따른다. `import type`, 상대 경로, re-export도 경계를 우회할 수 없다. 첫 앱 PR에서 준비 모드를 필수 앱 검사로 전환하며, 검사 실패를 피하려고 다시 준비 모드로 바꾸지 않는다.
 
 ## 상태·비동기·네이티브 화면
 

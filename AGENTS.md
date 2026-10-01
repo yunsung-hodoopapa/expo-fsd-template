@@ -7,6 +7,7 @@ Codex, Claude Code 등 모든 에이전트가 이 문서를 따른다. 도구별
 - Git·커밋·PR·병합: [Git 워크플로우](docs/sot/GIT_WORKFLOW.md)
 - PR 생성·제목·본문 수정: [PR 작성 지침](docs/sot/PR_GUIDELINES.md)
 - 코드·설정 구현: [코드 컨벤션 인덱스](code_convention/README.md)와 해당 작업 문서
+- Expo 앱 구조·파일 배치: [FSD 구조](docs/react-native-fsd.md), 개발자 도구 연결: [Expo MCP](docs/expo-mcp.md)
 - 제품 동작 변경: [기술 결정](docs/technical-decisions.md)과 영향을 받는 설계 문서
 
 Git·에이전트 규칙·CI 기반 준비와 앱 기능 개발은 별도 작업이다. 저장소 연결이나 기반 구축 승인을 앱 기능·API 구매·고객 배포 승인으로 확대하지 않는다.
@@ -23,6 +24,7 @@ Git·에이전트 규칙·CI 기반 준비와 앱 기능 개발은 별도 작업
 
 - TypeScript는 strict를 기준으로 한다. 외부 응답·저장 데이터는 런타임 검증 후 사용하며 타입 단언으로 검증을 대체하지 않는다.
 - 포맷·린트·import 정리는 Biome을 사용한다. 타입 검사와 동작 검증은 별도 책임이다.
+- FSD 경계는 [의존성 자동 검증](docs/architecture-validation.md)을 따른다. 첫 앱 PR에서 필수 앱 검사 모드로 전환하고, 경계 변경은 정책과 정상·위반 fixture를 함께 수정한다.
 - 커밋 전에 diff를 자체 리뷰하고 관련 컨벤션, 실패 경로, 사용자 데이터 보존을 확인한다. 수정한 원인과 연결된 사용처도 확인한다.
 - 실행한 명령·환경·결과와 미실행 검증을 구분한다. fixture, 시뮬레이터, 실제 API, 실기기, 외부 발행을 같은 검증으로 취급하지 않는다.
 - UI 변경은 PR 지침의 전후 이미지 증거를 남긴다. 모션·입력·저장 검증도 화면 증거와 별도로 기록한다.

@@ -13,7 +13,7 @@ pnpm install --frozen-lockfile
 pnpm verify
 ```
 
-`pnpm verify`는 Biome, Git 정책 회귀 테스트, 문서 링크·JSON 예제 검사를 실행한다. 앱의 타입 검사·네이티브 빌드·실기기 검증은 앱 코드가 생기는 단계에서 추가한다. [Quality](.github/workflows/quality.yml)와 [PR route](.github/workflows/pr-route.yml)는 각각 코드 검증과 PR 경로를 검사한다.
+`pnpm verify`는 Biome, Git 정책 회귀, FSD 의존성 정책 회귀·앱 검사, 문서 링크·JSON 예제 검사를 실행한다. 현재 앱 소스가 없어 FSD는 fixture 검증과 앱 미검사를 명시적으로 구분한다. 앱의 타입 검사·네이티브 빌드·실기기 검증은 앱 코드가 생기는 단계에서 추가한다. [Quality](.github/workflows/quality.yml)와 [PR route](.github/workflows/pr-route.yml)는 각각 코드 검증과 PR 경로를 검사한다.
 
 작업 경로는 `main → {type}/{workId}/base → {type}/{workId}/{phase}`다. phase PR을 같은 Epic에 merge commit으로 병합한 뒤 Epic PR을 main에 squash merge한다. 변경은 phase에서만 커밋하며, 작업 트리가 깨끗한 현재 HEAD만 같은 이름의 원격 브랜치로 push한다.
 
@@ -21,6 +21,9 @@ pnpm verify
 
 - [에이전트 지침](AGENTS.md), [코드 컨벤션](code_convention/README.md)
 - [TBD와 Epic PR 워크플로우](docs/sot/GIT_WORKFLOW.md), [PR 작성 지침](docs/sot/PR_GUIDELINES.md)
+- [Expo + React Native FSD 구조](docs/react-native-fsd.md): 레이어, public API, 편집·저장·모션 책임
+- [FSD 의존성 자동 검증](docs/architecture-validation.md): Biome과 dependency-cruiser, 회귀 fixture, 첫 앱 PR의 필수 전환
+- [Expo MCP 설정](docs/expo-mcp.md): 서버 등록·인증·로컬 연결 단계와 검증 현황
 
 - [오늘의 POC 실행 계획](docs/poc-2026-10-01.md): 작업 순서·시간 예산·수용 조건·기획 미결정 사항
 - [선정 스택과 설계 결정](docs/technical-decisions.md): 앱·서버·저장·50명 권한·작업 처리

@@ -25,7 +25,7 @@ main
 
 Phase에서 main으로 바로 보내거나 다른 Epic으로 보내지 않는다. main에서 Epic으로 동기화가 필요하면 같은 Epic의 새 phase에 main을 병합하고 phase PR의 merge commit으로 반영한다. 기존 Epic을 강제 재작성하지 않는다.
 
-현재 기반 작업은 `chore/BOOTSTRAP/governance` → `chore/BOOTSTRAP/base`, 다음 tooling phase → 같은 Epic, 마지막 Epic → main 순서다. 이후 작업은 새 작업 ID를 사용한다.
+최초 기반 작업은 `chore/BOOTSTRAP/governance`와 tooling phase를 같은 Epic에 통합한 뒤 main에 병합했다. 이후 작업은 새 작업 ID를 사용한다.
 
 ## 직접 커밋·push 경계
 
@@ -62,7 +62,7 @@ Type은 실제 변경에 맞게 `Feature`, `Bugfix`, `Refactor`, `Chore`, `Docs`
 | --- | --- | --- |
 | Husky pre-commit | phase 브랜치 검사 + `pnpm verify` | 로컬 설치 상태를 확인해야 함 |
 | Husky pre-push | 전송 ref·새 Epic 예외 검사 + `pnpm verify` | 서버의 직접 push 차단을 대신하지 않음 |
-| Quality CI | Biome·Git 정책 회귀·문서 검사 | 실제 실행한 검사만 증명 |
+| Quality CI | Biome·Git/FSD 정책 회귀·앱 의존성·문서 검사 | 실제 실행 범위만 증명. 앱 없는 준비 상태는 미검사를 명시 |
 | PR route CI | 신뢰할 base 규칙으로 base/head·동일 작업 검사 | 브랜치 이름 검사는 모든 변경의 출처까지 증명하지 않음 |
 | GitHub 보호 규칙 | main/Epic의 PR·필수 검사 요구 | 요금제·권한·실제 적용 결과 확인 필요 |
 
