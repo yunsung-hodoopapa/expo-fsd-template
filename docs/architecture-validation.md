@@ -69,3 +69,7 @@ pnpm verify
 레이어·별칭·public API 예외가 필요하면 같은 PR에서 구조 문서와 정책을 변경하고 정상·거절 fixture를 추가한다. 앱 변경을 통과시키려고 디렉터리를 통째로 제외하거나 오류를 경고로 낮추지 않는다. 정책 변경 자체도 phase → Epic → main PR을 거친다.
 
 로컬 훅과 GitHub `Quality` 작업이 같은 `pnpm verify`를 호출한다. 현재 비공개 저장소의 서버 보호 규칙은 요금제 제한으로 미적용이므로, CI 실패와 원격 병합 버튼 차단을 같은 상태로 보고하지 않는다. [Git 워크플로우](sot/GIT_WORKFLOW.md)
+
+---
+
+[문서 인덱스](README.md)

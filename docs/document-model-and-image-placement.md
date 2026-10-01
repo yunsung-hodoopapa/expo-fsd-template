@@ -163,3 +163,7 @@ flowchart TD
 8. 승인 snapshot을 발행 대상으로 변환해 문단·이미지 순서와 캡션을 확인하고, 실제 플랫폼에서도 검증한다.
 
 관련 설계: [이미지 검색과 제안](image-search-and-recommendation.md), [전체 기술 결정](technical-decisions.md), [개발·배포 절차](development-release.md).
+
+---
+
+[문서 인덱스](README.md)

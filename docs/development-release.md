@@ -6,7 +6,7 @@
 
 당일 이미지 편집 POC는 [별도 실행 계획](poc-2026-10-01.md)에 따라 단일 기기의 로컬 저장과 개발 프록시로 범위를 줄인다. 아래 운영 환경·고객 파일럿 절차를 모두 구축해야 POC를 시작할 수 있다는 뜻은 아니다.
 
-**개발 구조와 브랜치**
+## 개발 구조와 브랜치
 
 한 저장소, pnpm workspace로 시작한다. 앱 내부의 확정 기준은 [Expo + FSD 구조](react-native-fsd.md)다. 아래는 단계별 예정 경로이며 현재 존재하는 디렉터리 목록이 아니다. 첫 앱 단계에는 `apps/client`만 만들고 서버·공유 패키지는 실제 소비자가 생길 때 추가한다.
 
@@ -23,7 +23,7 @@ docs/                결정과 운영 절차
 
 TBD(Trunk-Based Development)를 사용한다. `main`은 유일한 장기 기준 브랜치다. 각 작업 단위는 최신 main에서 `{type}/{workId}/base` Epic을 만들고, 그 아래 `{type}/{workId}/{phase}`를 분기한다. phase → 같은 Epic → main의 PR·검증·병합을 거쳐 작은 단위로 자주 통합한다. Epic도 단기로 유지하며 develop·release·bundle 브랜치는 사용하지 않는다. 정본은 [Git 워크플로우](sot/GIT_WORKFLOW.md), [PR 지침](sot/PR_GUIDELINES.md)이다.
 
-**환경 분리**
+## 환경 분리
 
 | 환경 | 앱 | 서버·데이터 | 외부 동작 |
 | --- | --- | --- | --- |
@@ -39,7 +39,7 @@ staging/production은 같은 DB의 컬럼 하나로 분리하지 않는다. 앱 
 
 Supabase migration은 파일을 정본으로 관리하고 원격 대시보드에서 운영 스키마를 수동 변경하지 않는다. 로컬에 전체 migration을 적용해 재현성을 검사한 뒤 staging과 production에 같은 순서로 적용한다. Supabase의 예시 브랜치 전략은 그대로 복사하지 않고 위의 main + 명시적 환경 배포에 맞춘다. [환경 관리](https://supabase.com/docs/guides/deployment/managing-environments), [DB migration](https://supabase.com/docs/guides/local-development/database-migrations).
 
-**한 작업을 개발하는 순서**
+## 한 작업을 개발하는 순서
 
 1. 사용자 행동과 완료 조건을 적는다. 예: 이미지 교체 후 앱을 닫아도 선택한 이미지가 복구된다.
 2. API/문서 스키마와 실제 fixture를 먼저 정한다. 서버를 기다릴 때도 앱은 같은 계약의 mock으로 개발한다.
@@ -50,7 +50,7 @@ Supabase migration은 파일을 정본으로 관리하고 원격 대시보드에
 
 현재 실행 가능한 명령은 루트 package.json이 정본이다. Biome를 코드 포맷·lint·import 정리에 사용한다. 앱 도입 단계에서 `pnpm dev`, `pnpm typecheck`, `pnpm test:api`, `pnpm test:native`를 실제 검사와 함께 추가한다. 없는 앱 검사에 성공하는 빈 스크립트를 두지 않는다. `pnpm dev`는 로컬 앱/API와 환경 안내를 제공하도록 구현한다.
 
-**CI에서 자동으로 확인할 것**
+## CI에서 자동으로 확인할 것
 
 | 시점 | 검사 | 외부 비용/효과 |
 | --- | --- | --- |
@@ -76,7 +76,7 @@ Supabase migration은 파일을 정본으로 관리하고 원격 대시보드에
 - 이미지 A→B 연속 선택에서 늦게 끝난 A가 B를 덮지 않음. 준비 중 위치 이동·삭제도 유지되며 교체 실패 후 이전 이미지만 복원할 때 이후 작성한 문장은 보존. 상세 계약은 [문서 모델](document-model-and-image-placement.md)과 [이미지 검색 설계](image-search-and-recommendation.md)를 따른다.
 - 이전 앱 버전의 서버 접근, 업데이트 후 로컬 DB 접근, 호환 가능한 코드 복구.
 
-**EAS 빌드 설정의 기준**
+## EAS 빌드 설정의 기준
 
 이 JSON은 완성된 프로젝트 설정이 아니라 프로필의 핵심 예시다. 실제 프로젝트 ID·앱 ID·서명·환경 설정을 완료한 뒤 사용한다.
 
@@ -128,13 +128,13 @@ iOS 외부 고객을 App Store Connect 팀원으로 등록하지 않고 TestFlig
 
 프로젝트에 버전 고정한 EAS CLI를 기준으로 `eas build --platform all --profile preview`, `eas build --platform all --profile beta`, `eas build --platform all --profile production`을 실행한다. main의 최신 코드를 무조건 쓰지 않고 검증한 커밋을 checkout한 깨끗한 작업 디렉터리에서 실행한다. 매 PR마다 유료 네이티브 빌드를 자동 실행하지 않는다.
 
-**staging 배포**
+## staging 배포
 
 CI에 `deploy-staging` 수동 실행을 만들고 main에 포함된 SHA를 입력받는다. DB의 추가적 migration → API/worker → preview 또는 beta 앱 빌드 순서로 배포한다. API와 worker가 동시에 읽는 작업 스키마는 구버전과 공존하도록 만든다. worker 교체 시 새 메시지 수신을 멈추고 진행 중 작업의 종료/lease 만료 후 회복을 처리한다. [Render 배포·종료 신호](https://render.com/docs/deploys).
 
 테스트 앱에서 실제 staging API 주소와 앱 ID를 확인한다. 실제 외부 발행은 staging 계정과 테스트 블로그를 명시한 경우에만 실행하며, production 고객 자격 증명을 staging에 복제하지 않는다.
 
-**첫 유료 출시**
+## 첫 유료 출시
 
 1. Apple/Google 조직·개인 계정 유형, 앱 ID, 서명 소유자, 결제 경로, 개인정보/계정 삭제 동선, 심사용 계정과 초대 설명을 준비한다. 유료 구독 정책 확인과 실제 대상 블로그 발행 POC를 끝낸다.
 2. 해당하는 Play 개인 계정 사전 테스트, Apple 심사, Unlisted 신청을 일정에 반영한다. 3명 앱 테스트만으로 새 개인 Play 계정의 12명·14일 등 production 사전 요건을 충족했다고 간주하지 않는다.
@@ -147,7 +147,7 @@ CI에 `deploy-staging` 수동 실행을 만들고 main에 포함된 SHA를 입�
 
 EAS Submit은 iOS에서 업로드와 심사·출시가 분리되지만 Android에서는 지정 track·releaseStatus에 따라 배포가 발생할 수 있다. 위의 internal/draft 설정과 실제 CLI 프로필을 확인하고 `--latest` 대신 검증한 build ID를 지정한다. [EAS Submit](https://docs.expo.dev/deploy/submit-to-app-stores/).
 
-**일반 업데이트의 분류**
+## 일반 업데이트의 분류
 
 | 변경 | 배포 경로 | 먼저 확인할 것 |
 | --- | --- | --- |
@@ -158,7 +158,7 @@ EAS Submit은 iOS에서 업로드와 심사·출시가 분리되지만 Android�
 
 API/worker production은 Render의 자동 main 배포를 끄고 승인된 SHA를 지정한다. 호스팅 플랫폼의 CI 통과 자동 배포와 우리 출시 결정을 혼동하지 않는다. 배포 성공은 생성·발행 작업의 정상 동작을 따로 확인한 뒤 기록한다.
 
-**EAS Update를 활성화하는 조건과 절차**
+## EAS Update를 활성화하는 조건과 절차
 
 첫 유료 출시는 스토어 빌드로 운영한다. 이후 JS 수정의 전달 시간을 줄일 필요가 생기면 초안·로컬 DB를 만든 상태에서 update → 재시작 → 복구 시험을 통과한 뒤 EAS Update를 활성화한다.
 
@@ -168,7 +168,7 @@ staging에서 `eas update --channel preview --environment preview --message "변
 
 채널이 같다고 모든 설치가 즉시 새 코드를 실행하는 것은 아니다. 내려받기·다음 시작·업데이트 적용 정책을 고려하고 편집 중 강제 재시작하지 않는다. 네이티브 변경이나 지원되지 않는 기능 추가를 OTA로 우회하지 않으며 마켓 정책 범위도 유지한다.
 
-**실패와 복구**
+## 실패와 복구
 
 | 실패 | 즉시 조치 | 복구할 때 주의 |
 | --- | --- | --- |
@@ -183,7 +183,7 @@ DB 변경은 새 필드 추가 → 양쪽 버전 동작 → 데이터 이전 →
 
 Render 복구는 이전 artifact가 남아 있어야 하며 환경 변수·환경 그룹·외부 DB는 동일하게 되돌아가는지 별도 확인한다. Docker를 사용할 경우 mutable tag 대신 digest를 기록한다. Supabase DB 백업은 Storage의 이미지 bytes를 포함하지 않으므로 각각 복구 시험한다. [Render rollback](https://render.com/docs/rollbacks), [Supabase 백업 범위](https://supabase.com/docs/guides/platform/backups).
 
-**매 출시 기록과 최소 운영 점검**
+## 매 출시 기록과 최소 운영 점검
 
 출시 기록에는 source SHA, 환경, DB migration 목록, API/worker deploy ID, EAS build ID, 앱 버전·build number/versionCode·runtime, OTA update ID(사용 시), 설정 변경, 검증 결과, 공개 시각과 담당자, 복구 대상을 남긴다. staging과 production이 같은 SHA라도 동일 artifact라고 부르지 않는다. 정확한 production artifact의 검증 결과를 따로 연결한다.
 
@@ -191,7 +191,7 @@ Render 복구는 이전 artifact가 남아 있어야 하며 환경 변수·환�
 
 고객별 생성/재생성 횟수, 모델 사용량, 이미지 검색 호출을 기록해 공급자 오류나 반복 요청으로 비용이 급증하지 않게 제한한다. 숫자 제한은 상품에 포함된 사용량을 확정한 뒤 설정한다. 50명은 고객 수의 한도이지 AI 호출·발행 재시도의 한도가 아니다.
 
-**실행할 첫 작업 묶음**
+## 실행할 첫 작업 묶음
 
 | 순서 | 산출물 | 완료 조건 |
 | --- | --- | --- |
@@ -203,3 +203,7 @@ Render 복구는 이전 artifact가 남아 있어야 하며 환경 변수·환�
 | 6 | 스토어/결제 조건, production 후보 | 정확한 artifact 검증·심사·초대·복구 준비 |
 
 외부 발행 경로 조사는 1번과 병행해 일정의 가장 앞에서 시작한다. 경로가 없는 상태를 마지막 주에 발견하지 않도록 한다. 위 순서는 작업 의존성이고 보장된 개발 기간이나 심사 소요 시간이 아니다.
+
+---
+
+[문서 인덱스](README.md)

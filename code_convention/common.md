@@ -20,10 +20,10 @@
 | `pnpm check:ci` | 변경하지 않는 CI용 Biome 검사 |
 | `pnpm format` | Biome 포맷 적용 |
 | `pnpm lint` | Biome 린트 검사 |
-| `pnpm check:docs` | 문서의 로컬 링크·코드 펜스·JSON 예제·필수 문서 존재 검사 |
+| `pnpm check:docs` | 문서의 로컬 링크·인덱스 누락·코드 펜스·JSON 예제 검사 |
 | `pnpm check:architecture` | FSD 의존성·프로젝트 준비 상태 검사 |
 | `pnpm test:architecture` | 정상·위반 fixture로 아키텍처 검사기의 회귀 검증 |
-| `pnpm test` | Node 내장 테스트로 Git 정책 회귀 검증 |
+| `pnpm test` | Node 내장 테스트로 Git·문서 검사기 회귀 검증 |
 | `pnpm verify` | check:ci + test + test:architecture + check:architecture + check:docs |
 
 Biome은 TypeScript 타입 검사나 사용자 동작 테스트를 대체하지 않는다. 앱 코드가 생기면 타입 검사와 관련 동작 검증을 별도로 추가한다. 지금 존재하지 않는 검사를 빈 성공 명령으로 만들지 않는다. Biome이 처리하지 않는 문서 형식까지 검사했다고 보고하지 않는다.
@@ -42,3 +42,5 @@ FSD 경계는 [의존성 자동 검증](../docs/architecture-validation.md)을 �
 변경을 검증하는 데 필요한 최소 검사를 고른다. 정책 가드는 허용 사례와 거절 사례를, 저장·비동기 코드는 중복·지연·실패·복구를 검증한다. 구현을 그대로 반복하는 테스트나 실행하지 않는 placeholder는 추가하지 않는다.
 
 커밋 전에 diff·관련 사용처·개인정보 포함 여부·예외 설정을 검토하고 검사 실패를 해결한다. 로컬 hook을 우회하지 않는다. 검증 결과에는 명령과 환경, 실제 통과 범위, 미검증 항목을 남긴다. CI가 통과했더라도 사람의 리뷰·실기기·외부 서비스 검증을 완료한 것으로 표현하지 않는다.
+
+[문서 인덱스](../docs/README.md)

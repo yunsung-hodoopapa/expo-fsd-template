@@ -63,3 +63,7 @@ Reanimated는 위치·크기의 layout transition을 제공한다. 선택한 Exp
 결과 기록에는 기기·OS·빌드 종류·동작 줄이기 설정·시나리오·영상·측정 유무를 남긴다. 시뮬레이터만으로 M1~M6을 확인한 경우 실기기 입력·성능은 미검증으로 표시한다.
 
 관련 문서: [당일 POC 계획](poc-2026-10-01.md), [문서 모델과 위치 편집](document-model-and-image-placement.md).
+
+---
+
+[문서 인덱스](README.md)

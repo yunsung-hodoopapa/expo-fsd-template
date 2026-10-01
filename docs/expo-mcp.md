@@ -54,3 +54,7 @@ CLI 계정은 MCP에서 인증한 Expo 계정과 같아야 한다. `whoami`가 �
 MCP의 빌드·제출 도구가 보이는 것과 해당 작업을 실행하는 것은 별개다. 저장소 준비 단계에서는 연결과 문서 조회까지 확인한다. 앱 화면 캡처 등 로컬 기능을 사용할 때는 가상 원고·fixture를 사용한다.
 
 공식 근거: [Expo MCP 설치·기능·제한](https://docs.expo.dev/mcp/), [Codex와 Expo](https://docs.expo.dev/agents/codex/).
+
+---
+
+[문서 인덱스](README.md)
