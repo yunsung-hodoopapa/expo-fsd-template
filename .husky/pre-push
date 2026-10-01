@@ -1,0 +1,2 @@
+node scripts/check-push.mjs "$1" "$2"
+pnpm verify

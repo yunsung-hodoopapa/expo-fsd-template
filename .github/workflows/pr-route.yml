@@ -1,0 +1,52 @@
+name: Pull request route
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      pull_request_number:
+        description: PR metadata to verify with the installed policy
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: pr-route-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  route:
+    name: PR route
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Require main for manual verification
+        if: github.event_name == 'workflow_dispatch'
+        run: test "$GITHUB_REF" = refs/heads/main
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: .node-version
+      - name: Load dispatched PR metadata
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ inputs.pull_request_number }}
+        run: |
+          case "$PR_NUMBER" in
+            ''|*[!0-9]*) exit 1 ;;
+          esac
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '{pull_request: .}' > "$RUNNER_TEMP/pr-route.json"
+      - name: Check automatic PR event
+        if: github.event_name == 'pull_request_target'
+        run: node scripts/check-pr-route.mjs
+      - name: Check dispatched PR metadata
+        if: github.event_name == 'workflow_dispatch'
+        run: node scripts/check-pr-route.mjs "$RUNNER_TEMP/pr-route.json"
