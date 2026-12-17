@@ -1,18 +1,27 @@
-앱 바이브 코딩 템플릿 앱 개발에 앞선 저장소·에이전트 규칙·검증 환경 준비다. 앱 기능·클라우드·스토어 설정은 아직 구현하지 않았다.
+# Expo FSD Template
+
+윤성 호두파파가 만든 iOS·Android용 React Native 템플릿이다. [앱](apps/client)은 Expo SDK 58과 Expo Router를 사용한다. 첫 화면은 [홈 페이지](apps/client/src/pages/home/ui/HomePage.tsx)에서 수정한다.
 
 개발 환경은 Node.js `24.14.1`, pnpm `11.9.0`, Biome `2.5.15`로 고정했다. 저장소를 clone한 뒤 아래 명령으로 설치와 검증을 진행한다. 설치 시 Husky 훅도 연결된다.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm verify
+pnpm start
 ```
 
-`pnpm verify`는 Biome, Git 정책 회귀, FSD 의존성 정책 회귀·앱 검사, 문서 링크·JSON 예제 검사를 실행한다. 현재 앱 소스가 없어 FSD는 fixture 검증과 앱 미검사를 명시적으로 구분한다. 앱의 타입 검사·네이티브 빌드·실기기 검증은 앱 코드가 생기는 단계에서 추가한다. [Quality](.github/workflows/quality.yml)와 [PR route](.github/workflows/pr-route.yml)는 각각 코드 검증과 PR 경로를 검사한다.
+`pnpm start`로 개발 서버를 연 뒤 Expo Go로 접속한다. iOS 시뮬레이터는 `pnpm ios`, Android 에뮬레이터는 `pnpm android`로 바로 시작할 수 있다.
+
+개발 빌드가 설치된 기기는 `pnpm dev:client`로 연결한다. `pnpm build:client`는 iOS·Android용 JS 번들과 에셋을 `apps/client/dist`에 생성한다. 네이티브 서명과 EAS Update 배포는 새 프로젝트에서 별도로 설정한다.
+
+## 기본 구성
+
+- [앱 루트](apps/client/src/app/_layout.tsx)에서 Expo Router와 [공통 프로바이더](apps/client/src/application/providers/index.tsx)를 연결한다. TanStack Query, Overlay Kit, Gesture Handler를 바로 사용할 수 있다.
+- 클라이언트 상태는 Zustand, 데이터 검증은 Zod를 사용한다. 저장과 파일 처리를 위해 SecureStore, SQLite, FileSystem, Crypto를 포함한다.
+- 이미지 표시·선택, WebView와 브리지, 외부 브라우저, Reanimated와 Worklets를 포함한다. 전체 목록은 [앱 패키지 설정](apps/client/package.json)에서 확인한다.
+
+`pnpm verify`는 Biome, 앱 타입 검사, [첫 화면 라우팅 테스트](apps/client/__tests__/home.test.tsx), Git·FSD 정책 회귀 테스트, iOS·Android의 FSD 의존성 검사, 문서 링크·JSON 예제 검사를 실행한다. [Quality](.github/workflows/quality.yml)와 [PR route](.github/workflows/pr-route.yml)는 각각 코드 검증과 PR 경로를 검사한다.
 
 작업 경로는 `main → {type}/{workId}/base → {type}/{workId}/{phase}`다. phase PR을 같은 Epic에 merge commit으로 병합한 뒤 Epic PR을 main에 squash merge한다. 변경은 phase에서만 커밋하며, 작업 트리가 깨끗한 현재 HEAD만 같은 이름의 원격 브랜치로 push한다.
 
-비공개 저장소의 서버 보호 규칙은 현재 GitHub 요금제 제한(HTTP 403)으로 **미적용**이다. 로컬 훅과 CI는 서버의 직접 push 차단을 대신하지 않는다. 향후 적용할 [ruleset 설정](.github/branch-ruleset.json)과 현황은 [Git 워크플로우](docs/sot/GIT_WORKFLOW.md)에 기록했다.
-
 문서는 [문서 인덱스](docs/README.md)에서 작업 유형별로 찾는다. 에이전트는 [공통 지침](AGENTS.md)을 읽고 필요한 정본만 선택한다. 설계 문서·날짜별 계획·현재 구현 상태를 구분하며, 인덱스의 링크를 전부 읽을 필요는 없다.
-
-기준일: 2026-10-01. 사용성에 대한 사용자 결정에 따라 iOS·Android 네이티브 앱으로 확정했다. 초기 3명 검증도 네이티브 앱으로 진행하며, PWA와 사용자용 웹앱은 개발 범위에서 제외한다.

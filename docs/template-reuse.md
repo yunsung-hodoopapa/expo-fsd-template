@@ -1,12 +1,12 @@
 # 템플릿으로 새 프로젝트 시작하기
 
-문서 인덱스와 Expo·FSD 검증 인프라를 갖춘 앱 구현 전 상태를 [expo-fsd-template](https://github.com/yunsung-hodoopapa/expo-fsd-template)에 복제해 보존하기 위한 가이드다. 완료 여부는 원본·대상 main의 SHA 일치와 대상 CI 결과로 확인한다. 별도의 비공개 GitHub Template repository이며, GitHub fork 관계를 갖는 저장소는 아니다. 원본 blog-maker의 origin과 개발 이력은 유지한다.
+[expo-fsd-template](https://github.com/yunsung-hodoopapa/expo-fsd-template)은 Expo Router와 FSD 구조를 갖춘 GitHub 템플릿이다. 원본 blog-maker의 origin과 개발 이력은 유지한다.
 
 ## 포함 범위
 
-Biome·Husky·GitHub Actions, TBD의 Epic/phase PR 규칙, FSD 의존성 검사, 에이전트 지침과 문서 인덱스를 포함한다. 아직 Expo 앱·서명·클라우드·배포 설정은 없으며 FSD 실제 앱 검사는 준비 모드다. [첫 앱을 추가할 때의 전환](architecture-validation.md)을 따른다.
+`apps/client`의 React Native 시작 화면, TypeScript, Biome, Husky, GitHub Actions, Epic/phase PR 규칙, [FSD 의존성 검사](architecture-validation.md), 에이전트 지침과 문서 인덱스를 포함한다. 서명·클라우드·배포 설정은 포함하지 않는다.
 
-현재 Blog Maker 이름·제품 기획·설계·날짜별 POC 문서도 함께 보존한다. 범용 제품 요구사항으로 확정된 것은 아니다. 새 프로젝트에서는 첫 준비 PR에서 해당 문서를 검토해 이름·제품 범위·배포 결정을 바꾸거나 불필요한 제품 문서를 제거하고 [문서 인덱스](README.md)를 함께 갱신한다.
+Blog Maker 제품 기획·설계·날짜별 POC 문서도 함께 보존한다. 범용 제품 요구사항으로 확정된 것은 아니다. 새 프로젝트에서는 첫 준비 PR에서 해당 문서를 검토해 이름·제품 범위·배포 결정을 바꾸거나 불필요한 제품 문서를 제거하고 [문서 인덱스](README.md)를 함께 갱신한다.
 
 ## 새 저장소 생성
 
@@ -26,11 +26,12 @@ GitHub 템플릿으로 생성한 프로젝트는 하나의 초기 커밋으로 �
 
 ## 생성 직후 확인할 것
 
+- 루트와 앱의 `package.json`에서 이름·작성자를, `apps/client/app.json`에서 앱 이름·slug·scheme을 바꾼다.
 - 기본 브랜치 `main`과 실제 origin 주소를 확인하고 [Git 워크플로우](sot/GIT_WORKFLOW.md)에 따라 첫 Epic/phase를 만든다. GitHub가 생성한 초기 커밋 이후 변경부터 PR 경로를 적용한다.
 - PR 검사는 `GITHUB_REPOSITORY`를 신뢰 기준으로 현재 저장소 안의 base/head만 허용한다. 원본 저장소 이름을 코드에서 바꿀 필요가 없으며, 해당 환경 값이 없으면 검사가 실패한다.
 - merge commit·squash 허용, rebase merge 비활성화, Actions 토큰의 read 권한, PR·필수 검사 보호 설정을 새 저장소에서 확인한다. 코드 복제는 서버 설정을 복사하지 않으며 요금제에 따른 보호 규칙 제한도 별도로 확인한다.
 - Expo MCP OAuth, EAS 프로젝트·앱 식별자·서명, API 키·Secrets는 복제되지 않는다. 필요한 단계에서 새 프로젝트에 맞춰 연결한다. [Expo MCP](expo-mcp.md)
-- `pnpm verify`와 새 저장소의 PR·main CI를 실제 실행해 확인한다. 앱 생성 전 검사 통과를 타입 검사·앱 빌드·실기기 검증으로 보고하지 않는다.
+- `pnpm verify`와 새 저장소의 PR·main CI를 실제 실행해 확인한다. 네이티브 빌드와 실기기 실행은 별도로 검증한다.
 
 이 절차는 새 프로젝트 생성 안내다. 이미 작업 중인 저장소의 main 직접 push나 hook 우회를 허용하는 규칙이 아니다.
 

@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "Expo FSD Template",
+    "slug": "expo-fsd-template",
+    "scheme": "expo-fsd-template",
+    "platforms": ["ios", "android"],
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-splash-screen",
+      "expo-sqlite",
+      [
+        "expo-image-picker",
+        {
+          "microphonePermission": false
+        }
+      ]
+    ]
+  }
+}
