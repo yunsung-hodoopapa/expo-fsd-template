@@ -1,0 +1,22 @@
+{
+  "목록 조회와 새 항목 저장": {
+    "scope": "typescript,typescriptreact",
+    "prefix": "api-list",
+    "description": "빈 파일에 Ky 요청과 Zod 응답 검사를 추가합니다. Tab으로 경로와 필드 이름을 바꿔 보세요.",
+    "body": [
+      "import { z } from \"zod\";",
+      "import { fetcher } from \"@/shared/api/fetcher\";",
+      "",
+      "const path = \"${1:/tasks}\";",
+      "const item = z.object({ ${2:title}: z.string() });",
+      "",
+      "export function getItems() {",
+      "  return fetcher(path, z.array(item));",
+      "}",
+      "",
+      "export function addItem(value: string) {",
+      "  return fetcher(path, item, { method: \"POST\", json: { ${2}: value } });",
+      "}"
+    ]
+  }
+}

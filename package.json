@@ -12,6 +12,7 @@
     "start": "pnpm --dir apps/client start",
     "ios": "pnpm --dir apps/client ios",
     "android": "pnpm --dir apps/client android",
+    "demo:api": "pnpm --dir apps/client demo:api",
     "dev:client": "pnpm --dir apps/client dev",
     "build:client": "pnpm --dir apps/client build",
     "test:client": "pnpm --dir apps/client test",
