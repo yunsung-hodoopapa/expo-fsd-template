@@ -1,7 +1,5 @@
 # FSD 의존성 자동 검증
 
-2026-10-01 · 앱 구현 전 검증 인프라
-
 [FSD 구조](react-native-fsd.md)를 코드의 의존 그래프에 적용한다. Biome은 포맷·lint·import 정리를, dependency-cruiser는 파일 사이의 의존 관계 검증을 맡는다. 두 검사는 같은 `pnpm verify`에서 실행하므로 커밋·push·PR에서 같은 기준을 사용한다.
 
 사용자가 공유한 [우아한형제들 글](https://techblog.woowahan.com/26835/)의 핵심인 ‘문서 규칙을 자동 검사로 실행한다’를 적용했다. 그 글의 Java ArchUnit이나 기존 부채 동결 설정을 그대로 가져오지는 않는다. 이 저장소는 신규 TypeScript 앱이므로 초기부터 위반을 거절하고, 위반 목록을 누적하는 예외 파일은 만들지 않는다.
@@ -15,7 +13,7 @@
 | TypeScript 6.0.3 parser | 지원 소스의 문법 오류, 정적으로 해석할 수 없는 모듈 경로 검사 |
 | Node 내장 테스트 | 정상·위반 프로젝트 fixture로 검사기 자체의 회귀 방지 |
 
-dependency-cruiser의 해당 버전은 Node 24를 지원하며 TypeScript 지원 범위는 7 미만이다. 그래서 검사 도구용 TypeScript는 6.0.3으로 고정했다. 앱 도입 시 Expo가 권장하는 TypeScript 버전과도 다시 맞춘다. [버전·지원 범위](https://github.com/sverweij/dependency-cruiser/blob/v18.5.0/package.json)
+dependency-cruiser의 해당 버전은 Node 24를 지원하며 TypeScript 지원 범위는 7 미만이다. 그래서 검사 도구용 TypeScript는 6.0.3으로 고정했다. Expo 앱도 같은 버전을 사용한다. [버전·지원 범위](https://github.com/sverweij/dependency-cruiser/blob/v18.5.0/package.json)
 
 FSD의 App을 `src/app`과 `src/application`로 나눈 현재 결정을 경로 규칙으로 표현할 수 있어 dependency-cruiser를 선택했다. ESLint를 함께 설치하거나 별도의 모듈 경로 해석기를 직접 만들지 않는다. 타입을 지운 뒤 사라지는 의존도 포함하도록 `tsPreCompilationDeps`를 사용한다.
 
@@ -51,16 +49,7 @@ pnpm verify
 
 `test:architecture`는 실제 파일과 경로 설정을 가진 fixture를 만든 뒤 앱과 같은 정책으로 검사한다. 정상 그래프가 비어 있지 않은지, 위반이 기대한 규칙으로 실패했는지 함께 확인한다. parser 오류만 나도 통과하는 ‘실패하면 성공’ 테스트를 만들지 않는다.
 
-현재는 앱 소스가 없어 [프로젝트 상태](../scripts/architecture/project-state.json)를 `pre-scaffold`로 둔다. 출력에서 **정책 fixture 검증과 실제 앱 미검사**를 구분한다. 폴더가 없다는 이유로 언제나 통과시키는 게이트는 아니다.
-
-첫 Expo 앱 PR에서는 다음을 한 변경으로 수행한다.
-
-1. `apps/client`를 생성하고 실제 `tsconfig.json`에 `@/*`를 `src/*`로 연결한다.
-2. `scripts/architecture/project-state.json`의 `mode`를 `required`로 전환한다.
-3. 정상 앱에 대해 실제 의존 검사를 통과시키고, 위반을 넣으면 `pnpm verify`가 실패하는지 확인한다.
-4. Expo 타입 검사·빌드·기기 실행을 별도로 추가한다. 아키텍처 검사를 이들 검증으로 대체하지 않는다.
-
-앱 폴더가 생겼는데 준비 모드에 남아 있으면 실패한다. 필수 검사로 전환한 뒤에는 소스 삭제·빈 소스·tsconfig 누락이 실패해야 한다. 앱 생성 후 준비 모드로 되돌려 검사 실패를 숨기지 않는다.
+[프로젝트 상태](../scripts/architecture/project-state.json)는 `required`다. `pnpm check:architecture`는 `apps/client/src`에서 iOS와 Android 의존 그래프를 각각 검사한다. [앱 tsconfig](../apps/client/tsconfig.json)는 `@/*`를 `./src/*`로 연결한다. 앱 소스가 없거나 비어 있는 경우와 tsconfig가 누락된 경우 모두 검사에 실패한다.
 
 ## 검사 범위와 변경 절차
 

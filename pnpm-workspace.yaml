@@ -1,6 +1,8 @@
 packages:
   - apps/*
   - packages/*
+allowBuilds:
+  '@parcel/watcher': true
 minimumReleaseAgeExclude:
   - '@biomejs/biome@2.5.15'
   - '@biomejs/cli-darwin-arm64@2.5.15'
@@ -13,3 +15,13 @@ minimumReleaseAgeExclude:
   - '@biomejs/cli-win32-x64@2.5.15'
   - dependency-cruiser@18.5.0
   - ignore@7.0.11
+  - '@expo/cli@58.1.26'
+  - '@expo/metro-config@58.0.28'
+  - '@expo/router-server@58.0.28'
+  - babel-preset-expo@58.0.31
+  - expo-modules-core@58.2.3
+  - expo-router@58.1.1
+  - expo-server@58.1.2
+  - expo@58.1.4
+  - expo-updates@58.0.24
+  - jest-expo@58.0.17
